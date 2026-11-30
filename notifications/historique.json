@@ -79,5 +79,14 @@
   "origine": "auto",
   "envoyes": 1,
   "echecs": 0
+ },
+ {
+  "date": "2026-11-30T14:12+01:00",
+  "categorie": "rappel",
+  "titre": "Cours aujourd'hui",
+  "message": "Boxe anglaise à 19h15, St Roch",
+  "origine": "auto",
+  "envoyes": 0,
+  "echecs": 0
  }
 ]
