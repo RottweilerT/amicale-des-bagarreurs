@@ -106,5 +106,23 @@
   "origine": "auto",
   "envoyes": 1,
   "echecs": 0
+ },
+ {
+  "date": "2026-12-09T16:32+01:00",
+  "categorie": "nouveaux",
+  "titre": "Nouveau cours au calendrier",
+  "message": "Boxe anglaise le jeudi 10 décembre à 19h00.",
+  "origine": "auto",
+  "envoyes": 1,
+  "echecs": 0
+ },
+ {
+  "date": "2026-12-09T16:32+01:00",
+  "categorie": "rappel",
+  "titre": "Cours aujourd'hui",
+  "message": "Cours mixte à 19h15, St Roch",
+  "origine": "auto",
+  "envoyes": 0,
+  "echecs": 0
  }
 ]

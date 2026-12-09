@@ -67,6 +67,14 @@
 "nom": "Boxe anglaise",
 "serie": "SHAi0JKfFbfYfwmiOV39"
 },
+"lJOoScFoNRKr21pAI6W5": {
+"date": "2026-12-10",
+"fin": "90",
+"heure": "19:00",
+"lieu": "",
+"nom": "Boxe anglaise",
+"serie": ""
+},
 "mLx3WovmY2bEL2ueswCC": {
 "date": "2026-12-31",
 "fin": "90",
@@ -101,7 +109,9 @@
 }
 },
 "echecs_code": [],
-"jour_j": [],
+"jour_j": [
+"4TmLsrbLBogZPXYgk6ib"
+],
 "rappel_semaine": "2026-49",
 "v": 2
 }
