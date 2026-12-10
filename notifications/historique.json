@@ -124,5 +124,14 @@
   "origine": "auto",
   "envoyes": 0,
   "echecs": 0
+ },
+ {
+  "date": "2026-12-10T06:57+01:00",
+  "categorie": "changements",
+  "titre": "Cours annulé",
+  "message": "Boxe anglaise du jeudi 10 décembre à 19h00 : annulé.",
+  "origine": "auto",
+  "envoyes": 1,
+  "echecs": 0
  }
 ]
