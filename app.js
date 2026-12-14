@@ -664,7 +664,7 @@ function courseHtml(id,c,showDate){
   const appel=ui.appel===id,conf=ui.confirm==='c:'+id,past=c.date<today;
   return `<div class="course ${courseCls(c.type)}">
     <div class="top"><span class="when num">${showDate?`${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} · `:''}${esc(c.time)}–${end}</span><span class="pill ${courseCls(c.type)}"><i class="ic ${courseCls(c.type)}"></i>${esc(COURSE[c.type]||c.type)}</span></div>
-    <div class="hint">${[c.place,c.coach?'coach '+c.coach:''].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</div>
+    <div class="hint">${[c.place,c.coach?'coach '+c.coach:'',c.info].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</div>
     <div class="pres">${me&&S.members.has(me)?`<button class="btn small ghost yes" data-w data-act="att" data-id="${id}" data-v="present" aria-pressed="${mine==='present'}">${past?'J’étais là':'Je serai là'}</button><button class="btn small ghost no" data-w data-act="att" data-id="${id}" data-v="absent" aria-pressed="${mine==='absent'}">Absent</button>`:'<span class="hint">Choisis ton nom en haut de la page pour indiquer ta présence.</span>'}
       <span class="hint num" style="margin-left:auto">${pres.length} présent${pres.length>1?'s':''}${abs.length?' · '+abs.length+' absent'+(abs.length>1?'s':''):''}</span></div>
     ${appel?`<div class="chips">${sortedMembers().map(([mid])=>{const s=att.get(mid);return `<button class="chip ${s==='present'?'p':s==='absent'?'a':''}${isOff(member(mid))?' offc':''}" data-w data-act="appel" data-id="${id}" data-m="${mid}">${esc(mName(mid,true))}${isOff(member(mid))?' (désactivé)':''}</button>`}).join('')||'<span class="hint">Aucun membre inscrit.</span>'}</div><div class="hint">Touche un nom : présent, puis absent, puis sans réponse.</div>`
@@ -701,7 +701,7 @@ function renderSemaine(){
         <span class="wkr-n num${c.places&&pres.length>=c.places?' full':''}" title="${pres.length} inscrit${pres.length>1?'s':''}${c.places?' sur '+c.places+' places':''}">${pres.length}${c.places?'<small>/'+c.places+'</small>':'<small>✓</small>'}</span>
         <button class="wkr-b yes" type="button" data-act="${act}" data-id="${id}" data-v="present" aria-pressed="${my==='present'||my==='attente'}" aria-label="${my==='attente'?'En liste d’attente':'Je serai là'}"${dis}>${my==='attente'?'⏳':'✓'}</button>
         <button class="wkr-b no" type="button" data-act="${act}" data-id="${id}" data-v="absent" aria-pressed="${my==='absent'}" aria-label="Absent"${dis}>✕</button>
-        ${ex?`<div class="wkr-more"><b>${esc(COURSE[c.type]||c.type)}</b> · ${esc(c.time)}–${end}${c.place?' · '+esc(c.place):''}${c.coach?' · '+esc(c.coach):''}<br>
+        ${ex?`<div class="wkr-more"><b>${esc(COURSE[c.type]||c.type)}</b> · ${esc(c.time)}–${end}${c.place?' · '+esc(c.place):''}${c.coach?' · '+esc(c.coach):''}${c.info?'<br>'+esc(c.info):''}<br>
           <span class="ok">${past?'Présents':'Inscrits'} (${pres.length})</span> : ${pres.length?pres.map(([m])=>esc(mName(m,true))).join(', '):'personne'}<br>
           ${c.places?`Places : ${pres.length}/${c.places}${attWaiting(id).length?` · <b>En attente (${attWaiting(id).length})</b> : ${attWaiting(id).map(a=>esc(mName(a.memberId,true))).join(', ')}`:''}<br>`:''}<span class="ko">Absents (${abs.length})</span>${abs.length?' : '+abs.map(([m])=>esc(mName(m,true))).join(', '):''} · ${Math.max(0,nr)} sans réponse${past?' · cours passé':''}</div>`:''}
       </div>`;
@@ -765,7 +765,7 @@ function courseFormReset(){
 }
 function courseEdit(id){
   const c=S.courses.get(id);if(!c)return;ui.cEdit=id;
-  $('#cType').value=c.type;$('#cDate').value=c.date;$('#cDate').dataset.auto='0';$('#cTime').value=c.time;$('#cPlace').value=c.place||'';$('#cCoach').value=c.coach||'';$('#cPlaces').value=c.places||'';
+  $('#cType').value=c.type;$('#cDate').value=c.date;$('#cDate').dataset.auto='0';$('#cTime').value=c.time;$('#cPlace').value=c.place||'';$('#cCoach').value=c.coach||'';$('#cInfo').value=c.info||'';$('#cPlaces').value=c.places||'';
   const dur=String(c.dur||90);if(![...$('#cDurMin').options].some(o=>o.value===dur))$('#cDurMin').insertAdjacentHTML('beforeend',`<option value="${dur}">${Math.floor(dur/60)} h ${pad(dur%60)}</option>`);$('#cDurMin').value=dur;
   const serie=c.serie&&[...S.courses.values()].some(x=>x.serie===c.serie&&x.date>c.date);
   $('#cScopeRow').hidden=!serie;$('#cScope').value='one';$('#cUntilRow').hidden=true;$('#cEditHint').hidden=false;$('#cCancel').hidden=false;
@@ -775,7 +775,7 @@ function courseEdit(id){
 $('#cCancel').addEventListener('click',courseFormReset);
 $('#fCourse').addEventListener('submit',async e=>{
   e.preventDefault();if(!db)return;
-  const base={type:$('#cType').value,time:$('#cTime').value,dur:Number($('#cDurMin').value),place:$('#cPlace').value.trim(),coach:$('#cCoach').value.trim(),places:Math.max(0,parseInt($('#cPlaces').value)||0)||null};
+  const base={type:$('#cType').value,time:$('#cTime').value,dur:Number($('#cDurMin').value),place:$('#cPlace').value.trim(),coach:$('#cCoach').value.trim(),info:$('#cInfo').value.trim(),places:Math.max(0,parseInt($('#cPlaces').value)||0)||null};
   if(ui.cEdit){
     const id=ui.cEdit,c=S.courses.get(id);if(!c){toast('Ce cours a été supprimé entre-temps.');courseFormReset();return}
     const ids=$('#cScope').value==='serie'&&c.serie?[...S.courses].filter(([,x])=>x.serie===c.serie&&x.date>=c.date).map(([k])=>k):[id];

@@ -1,0 +1,74 @@
+name: Ajouter un cours ou une sortie
+
+# Ajoute un événement au calendrier (même format que le formulaire « Ajouter un cours » de l'appli).
+# Les membres peuvent ensuite cocher leur présence ; la notification « nouveaux » part au prochain passage.
+on:
+  workflow_dispatch:
+    inputs:
+      type:
+        description: "Type (BA, BF, SP, PP, MX, BT, SO = sortie du groupe)"
+        required: true
+        default: "SO"
+      date:
+        description: "Date AAAA-MM-JJ"
+        required: true
+      heure:
+        description: "Heure de début HH:MM"
+        required: true
+      duree:
+        description: "Durée en minutes"
+        required: true
+        default: "90"
+      lieu:
+        description: "Lieu"
+        required: false
+        default: ""
+      infos:
+        description: "Infos (prix, adresse…)"
+        required: false
+        default: ""
+      places:
+        description: "Nombre de places (vide = illimité)"
+        required: false
+        default: ""
+
+jobs:
+  ajout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ajouter
+        env:
+          FCM_COMPTE: ${{ secrets.FCM_COMPTE }}
+          TYPE: ${{ github.event.inputs.type }}
+          DATE: ${{ github.event.inputs.date }}
+          HEURE: ${{ github.event.inputs.heure }}
+          DUREE: ${{ github.event.inputs.duree }}
+          LIEU: ${{ github.event.inputs.lieu }}
+          INFOS: ${{ github.event.inputs.infos }}
+          PLACES: ${{ github.event.inputs.places }}
+        run: |
+          pip install -q google-auth requests
+          python3 - <<'PY'
+          import json, os, re, time, datetime, urllib.request
+          from google.oauth2 import service_account
+          import google.auth.transport.requests as gr
+          c = service_account.Credentials.from_service_account_info(json.loads(os.environ["FCM_COMPTE"]), scopes=["https://www.googleapis.com/auth/datastore"]); c.refresh(gr.Request())
+          cfg = json.loads(open("config.js", encoding="utf-8").read().split("\nwindow.ADB_CONFIG =", 1)[1].strip().rstrip(";"))
+          t = os.environ["TYPE"].strip().upper(); d = os.environ["DATE"].strip(); h = os.environ["HEURE"].strip(); du = os.environ["DUREE"].strip()
+          if t not in cfg["cours"]: raise SystemExit("type inconnu : " + t)
+          datetime.date.fromisoformat(d)
+          if not re.fullmatch(r"\d{2}:\d{2}", h): raise SystemExit("heure invalide")
+          if not du.isdigit(): raise SystemExit("durée invalide")
+          pl = os.environ.get("PLACES", "").strip()
+          champs = {"type": {"stringValue": t}, "date": {"stringValue": d}, "time": {"stringValue": h}, "dur": {"integerValue": du},
+                    "place": {"stringValue": os.environ.get("LIEU", "").strip()[:80]}, "coach": {"stringValue": ""},
+                    "info": {"stringValue": os.environ.get("INFOS", "").strip()[:120]},
+                    "places": {"integerValue": pl} if pl.isdigit() and int(pl) > 0 else {"nullValue": None},
+                    "serie": {"nullValue": None}, "createdAt": {"integerValue": str(int(time.time() * 1000))}}
+          url = "https://firestore.googleapis.com/v1/projects/amicale-des-bagarreurs/databases/(default)/documents/courses"
+          r = urllib.request.Request(url, data=json.dumps({"fields": champs}).encode(), method="POST",
+                                     headers={"Content-Type": "application/json", "Authorization": "Bearer " + c.token})
+          doc = json.load(urllib.request.urlopen(r))
+          print("Ajouté :", cfg["cours"][t]["nom"], d, h, "→", doc["name"].split("/")[-1])
+          PY

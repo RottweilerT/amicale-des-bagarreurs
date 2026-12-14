@@ -697,3 +697,7 @@ body.mn-lock{overflow:hidden}
 #tab-minuteur .mn-occ button.chip{min-height:32px;padding:4px 10px}
 #mnFCat.actif{border-color:var(--blue);background:var(--blue-soft);font-weight:700}
 .mn-resume-sel{background:var(--blue-soft);border-radius:10px;padding:8px 12px;font-size:.92rem;line-height:1.35}
+/* sortie du groupe (resto, soirée) */
+.ic.so,.cal .dots i.so{background:#F08A24}
+.course.so,.wkev.so,.wkrow.so{border-left-color:#F08A24}
+.pill.so{background:#FDEBD8;color:#9A4A06}

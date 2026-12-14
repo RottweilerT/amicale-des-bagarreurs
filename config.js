@@ -22,7 +22,8 @@ window.ADB_CONFIG = {
     "SP": {"nom": "Combat", "classe": "sp"},
     "PP": {"nom": "Préparation physique", "classe": "pp"},
     "MX": {"nom": "Cours mixte", "classe": "o"},
-    "BT": {"nom": "Boxe thaï", "classe": "bt"}
+    "BT": {"nom": "Boxe thaï", "classe": "bt"},
+    "SO": {"nom": "Sortie du groupe", "classe": "so"}
   },
   "notifications": [
     {"k": "annonces", "t": "Annonces du groupe", "h": "Messages envoyés par les organisateurs"},

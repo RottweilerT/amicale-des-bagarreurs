@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app.css?v=21">
+<link rel="stylesheet" href="app.css?v=22">
 </head>
 <body>
 <div class="splash" id="splash" role="img" aria-label="Chargement de l’Amicale des Bagarreurs"></div>
@@ -257,6 +257,7 @@ window.splashDone=()=>setTimeout(fin,Math.max(0,1000-(Date.now()-t0)));setTimeou
           <option value="PP">Préparation physique</option>
           <option value="MX">Cours mixte</option>
           <option value="BT">Boxe thaï</option>
+          <option value="SO">Sortie du groupe (resto, soirée…)</option>
         </select></label>
         <div class="row">
           <label for="cDate">Date<input id="cDate" type="date" required></label>
@@ -265,6 +266,7 @@ window.splashDone=()=>setTimeout(fin,Math.max(0,1000-(Date.now()-t0)));setTimeou
         <div class="row">
           <label for="cDurMin">Durée<select id="cDurMin"><option value="60">1 h</option><option value="90" selected>1 h 30</option><option value="120">2 h</option></select></label>
           <label for="cCoach">Coach<input id="cCoach" maxlength="50"></label>
+          <label for="cInfo">Infos<input id="cInfo" maxlength="120" placeholder="ex. formule à 19,50 €, adresse…"></label>
         </div>
         <div class="row">
           <label for="cPlace">Lieu<input id="cPlace" maxlength="80" placeholder="Salle, gymnase, parc…"></label>
@@ -467,7 +469,7 @@ window.splashDone=()=>setTimeout(fin,Math.max(0,1000-(Date.now()-t0)));setTimeou
   </details>
 </section></div>
 
-<script src="config.js?v=1"></script>
+<script src="config.js?v=2"></script>
 <script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-auth-compat.js"></script>
@@ -489,7 +491,7 @@ const FIREBASE_CONFIG = {
 /* App Check (SEC-01) : clé de site reCAPTCHA v3 (publique). Vide = App Check inactif. Voir NOTIFICATIONS.md, « App Check ». */
 const APPCHECK_SITE_KEY = "";
 </script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20"></script>
 <script src="onglets.js?v=18"></script>
 <script src="ergonomie.js?v=18"></script>
 <script src="minuteur/exercices.js?v=2"></script>
