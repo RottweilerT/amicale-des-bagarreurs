@@ -142,5 +142,23 @@
   "origine": "auto",
   "envoyes": 1,
   "echecs": 0
+ },
+ {
+  "date": "2026-12-14T15:18+01:00",
+  "categorie": "nouveaux",
+  "titre": "Nouveau cours au calendrier",
+  "message": "Sortie du groupe le mardi 15 décembre à 19h15 (Kazoku, 105 rue de la Tombe-Issoire, 75014 Paris).",
+  "origine": "auto",
+  "envoyes": 1,
+  "echecs": 0
+ },
+ {
+  "date": "2026-12-14T15:18+01:00",
+  "categorie": "rappel",
+  "titre": "Cours aujourd'hui",
+  "message": "Boxe anglaise à 19h15, St Roch",
+  "origine": "auto",
+  "envoyes": 0,
+  "echecs": 0
  }
 ]
