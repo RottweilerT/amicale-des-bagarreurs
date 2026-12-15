@@ -160,5 +160,14 @@
   "origine": "auto",
   "envoyes": 0,
   "echecs": 0
+ },
+ {
+  "date": "2026-12-15T12:37+01:00",
+  "categorie": "rappel",
+  "titre": "Cours aujourd'hui",
+  "message": "Sortie du groupe à 19h15, Kazoku, 105 rue de la Tombe-Issoire, 75014 Paris",
+  "origine": "auto",
+  "envoyes": 1,
+  "echecs": 0
  }
 ]

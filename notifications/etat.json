@@ -51,14 +51,6 @@
 "nom": "Cours mixte",
 "serie": "R2zEvjfmbfiNZGO6dWGM"
 },
-"jTvkLBqxrHGGIPIlL0Dk": {
-"date": "2026-12-14",
-"fin": "90",
-"heure": "19:15",
-"lieu": "St Roch",
-"nom": "Boxe anglaise",
-"serie": "SHAi0JKfFbfYfwmiOV39"
-},
 "mLx3WovmY2bEL2ueswCC": {
 "date": "2026-12-31",
 "fin": "90",
@@ -94,7 +86,7 @@
 },
 "echecs_code": [],
 "jour_j": [
-"jTvkLBqxrHGGIPIlL0Dk"
+"MmxgHcbBDUnzLJRXVXfi"
 ],
 "rappel_semaine": "2026-50",
 "v": 2
