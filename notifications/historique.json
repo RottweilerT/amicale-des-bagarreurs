@@ -169,5 +169,14 @@
   "origine": "auto",
   "envoyes": 1,
   "echecs": 0
+ },
+ {
+  "date": "2026-12-16T17:07+01:00",
+  "categorie": "rappel",
+  "titre": "Cours aujourd'hui",
+  "message": "Cours mixte à 19h15, St Roch",
+  "origine": "auto",
+  "envoyes": 0,
+  "echecs": 0
  }
 ]
