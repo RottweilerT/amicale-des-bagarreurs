@@ -27,14 +27,6 @@
 "nom": "Boxe anglaise",
 "serie": "SHAi0JKfFbfYfwmiOV39"
 },
-"MmxgHcbBDUnzLJRXVXfi": {
-"date": "2026-12-15",
-"fin": "150",
-"heure": "19:15",
-"lieu": "Kazoku, 105 rue de la Tombe-Issoire, 75014 Paris",
-"nom": "Sortie du groupe",
-"serie": ""
-},
 "UlBvZWQ8fdkocyOLFqlT": {
 "date": "2026-12-16",
 "fin": "90",
@@ -85,9 +77,7 @@
 }
 },
 "echecs_code": [],
-"jour_j": [
-"MmxgHcbBDUnzLJRXVXfi"
-],
+"jour_j": [],
 "rappel_semaine": "2026-50",
 "v": 2
 }
