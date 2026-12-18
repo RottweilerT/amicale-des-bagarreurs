@@ -14,7 +14,7 @@ window.ADB_CONFIG = {
     {"id": "regles", "nom": "Règles"},
     {"id": "notes", "nom": "Notes"}
   ],
-  "onglets_masques_par_defaut": ["membres", "combats", "elo", "salle", "regles", "notes"],
+  "onglets_masques_par_defaut": [],
   "onglets_anciens": ["membres", "calendrier", "minuteur", "combats", "elo", "regles", "notes"],
   "cours": {
     "BA": {"nom": "Boxe anglaise", "classe": "ba"},

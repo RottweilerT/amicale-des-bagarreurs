@@ -100,11 +100,13 @@ function TabsPerso(o){
   render();setInterval(()=>{if(who()!==cur)render()},800);  /* changement de profil */
   return {hide,show,refresh:render,hidden:()=>hidden.slice()};
 }
-/* Par défaut (et une fois pour tous les profils existants, d'où la nouvelle clé) : seuls Calendrier et Minuteur restent visibles,
-   le reste est rangé dans ⋯. Sans profil choisi, tout reste visible pour pouvoir s'inscrire. */
+/* Par défaut, tous les onglets sont visibles. La nouvelle clé (-3) remet tout le monde à zéro une fois (18/12/2026) ;
+   ensuite chaque profil garde ses propres onglets masqués sur l'appareil. */
 const ongletVisible=vis=>{const a=vis.find(b=>b.dataset.tab===ui.tab);if(!a&&vis[0])showTab(vis[0].dataset.tab)};
-TabsPerso({container:document.querySelector('nav.tabs'),buttons:[...document.querySelectorAll('nav.tabs button[data-tab]')],key:b=>b.dataset.tab,activeAttr:'aria-selected',profile:()=>me,storage:'adb-onglets-masques-2',toast,
+TabsPerso({container:document.querySelector('nav.tabs'),buttons:[...document.querySelectorAll('nav.tabs button[data-tab]')],key:b=>b.dataset.tab,activeAttr:'aria-selected',profile:()=>me,storage:'adb-onglets-masques-3',toast,
   defaut:CFG.onglets_masques_par_defaut,anciens:CFG.onglets_anciens,
   onRender:(vis,more)=>{const C=['b','w','r'];vis.forEach((b,i)=>{b.dataset.tc=C[i%3]});more.dataset.tc=C[vis.length%3]},
   onProfile:ongletVisible});
-if(!location.hash)ongletVisible([...document.querySelectorAll('nav.tabs button[data-tab]')].filter(b=>!b.hidden));
+/* À l'ouverture (sans lien vers un onglet précis) : Calendrier pour un membre déjà choisi, Membres pour s'inscrire. */
+if(!location.hash){const vis=[...document.querySelectorAll('nav.tabs button[data-tab]')].filter(b=>!b.hidden);
+  const cal=vis.find(b=>b.dataset.tab==='calendrier');if(me&&cal&&ui.tab!=='calendrier')showTab('calendrier');else ongletVisible(vis)}
