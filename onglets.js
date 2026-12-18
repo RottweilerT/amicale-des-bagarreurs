@@ -1,7 +1,8 @@
 /* ===== Onglets personnalisables (même fonctionnement que le FC St Léon) =====
    Appui long sur un onglet (clic droit sur ordinateur) : « Masquer l'onglet ». Les onglets masqués passent
    dans le menu « ⋯ » en fin de barre, où ils restent utilisables ; appui long dans ce menu : « Réafficher l'onglet ».
-   Les préférences sont gardées sur l'appareil (localStorage). Rien n'est supprimé : les onglets sont seulement cachés,
+   Les préférences sont gardées sur l'appareil (localStorage) et, si o.distant est fourni, dans la fiche du profil
+   (Firestore, champ « onglets ») : elles suivent alors la personne sur tous ses téléphones. Rien n'est supprimé : les onglets sont seulement cachés,
    et un clic dans le menu déclenche le bouton d'origine, donc la navigation de l'appli reste la même. */
 function TabsPerso(o){
   const btns=o.buttons,keyOf=o.key;
@@ -15,8 +16,13 @@ function TabsPerso(o){
     /* onglet apparu depuis le dernier réglage de ce profil : rangé dans ⋯ s'il l'est par défaut */
     if(Array.isArray(a[p])&&p!=='_'&&o.defaut){const known=Array.isArray(a['~'+p])?a['~'+p]:(o.anciens||btns.map(keyOf));btns.forEach(b=>{const k=keyOf(b);if(!known.includes(k)&&o.defaut.includes(k)&&!h.includes(k))h.push(k)})}
     return h.length>=btns.length?[]:h};
-  const write=v=>{const a=all(),b=Array.isArray(a)?{}:a;b[who()]=v;b['~'+who()]=btns.map(keyOf);try{localStorage.setItem(o.storage,JSON.stringify(b))}catch(e){}};
-  let cur=who(),hidden=read();
+  const local=v=>{const a=all(),b=Array.isArray(a)?{}:a;b[who()]=v;b['~'+who()]=btns.map(keyOf);try{localStorage.setItem(o.storage,JSON.stringify(b))}catch(e){}};
+  /* réglage enregistré dans la fiche du profil : {masques:[…], maj:horodatage} */
+  const loin=()=>{try{const r=o.distant&&who()!=='_'?o.distant(who()):null;return r&&Array.isArray(r.masques)?r:null}catch(e){return null}};
+  const propre=l=>{const h=l.filter(k=>btns.some(b=>keyOf(b)===k));return h.length>=btns.length?[]:h};
+  const write=v=>{local(v);if(o.sauver&&who()!=='_'){vu=JSON.stringify(v);try{o.sauver(who(),{masques:v.slice(),maj:Date.now()})}catch(e){}}};
+  const lire=()=>{const r=loin();if(r){const h=propre(r.masques);local(h);return h}return read()};
+  let cur=who(),hidden=lire(),vu=JSON.stringify((loin()||{}).masques||null);
   const label=b=>(o.label?o.label(b):b.textContent).trim();
   const isOn=b=>b.getAttribute(o.activeAttr)===(o.activeVal||'true');
   const more=document.createElement('button');more.type='button';more.className='tp-more tp-lp';
@@ -78,7 +84,7 @@ function TabsPerso(o){
     });
   }
   function render(){
-    let chg=false;if(who()!==cur){cur=who();hidden=read();closeAll();chg=true}
+    let chg=false;if(who()!==cur){cur=who();hidden=lire();vu=JSON.stringify((loin()||{}).masques||null);closeAll();chg=true}
     const vis=btns.filter(b=>!hidden.includes(keyOf(b)));
     btns.forEach(b=>{b.hidden=hidden.includes(keyOf(b))});
     more.hidden=!hidden.length;
@@ -97,7 +103,14 @@ function TabsPerso(o){
   const follow=()=>{if(!menu.hidden)place(menu,more,false);if(!ctx.hidden&&ctx._a&&ctx._a.isConnected&&!ctx._a.hidden)place(ctx,ctx._a,true);else if(!ctx.hidden)closeCtx()};
   addEventListener('resize',follow);addEventListener('scroll',follow,{passive:true,capture:true});
   new MutationObserver(ms=>{if(ms.some(m=>m.target!==more))render()}).observe(o.container,{subtree:true,attributes:true,attributeFilter:[o.activeAttr,'disabled']});
-  render();setInterval(()=>{if(who()!==cur)render()},800);  /* changement de profil */
+  /* changement de profil, ou réglage modifié depuis un autre téléphone (fiche du profil mise à jour) */
+  render();setInterval(()=>{
+    if(who()!==cur){render();return}
+    const r=loin();
+    if(!r){if(hidden.length&&o.sauver&&who()!=='_'&&o.distant&&o.pret&&o.pret())write(hidden);return}   /* fiche sans réglage : celui du téléphone y part */
+    const s=JSON.stringify(r.masques);if(s===vu)return;vu=s;
+    const h=propre(r.masques);if(JSON.stringify(h)!==JSON.stringify(hidden)){hidden=h;local(h);closeAll();render();if(o.onProfile)o.onProfile(btns.filter(b=>!b.hidden))}
+  },800);
   return {hide,show,refresh:render,hidden:()=>hidden.slice()};
 }
 /* Par défaut, tous les onglets sont visibles. La nouvelle clé (-3) remet tout le monde à zéro une fois (18/12/2026) ;
@@ -106,7 +119,10 @@ const ongletVisible=vis=>{const a=vis.find(b=>b.dataset.tab===ui.tab);if(!a&&vis
 TabsPerso({container:document.querySelector('nav.tabs'),buttons:[...document.querySelectorAll('nav.tabs button[data-tab]')],key:b=>b.dataset.tab,activeAttr:'aria-selected',profile:()=>me,storage:'adb-onglets-masques-3',toast,
   defaut:CFG.onglets_masques_par_defaut,anciens:CFG.onglets_anciens,
   onRender:(vis,more)=>{const C=['b','w','r'];vis.forEach((b,i)=>{b.dataset.tc=C[i%3]});more.dataset.tc=C[vis.length%3]},
-  onProfile:ongletVisible});
+  onProfile:ongletVisible,
+  /* le réglage suit le membre sur tous ses téléphones (champ « onglets » de sa fiche) */
+  distant:id=>{const m=member(id);return m&&m.onglets},pret:()=>!!(loaded&&loaded.members&&member(me)),
+  sauver:(id,v)=>{const m=member(id);if(!m||!db)return;m.onglets=v;db.doc('members/'+id).set({onglets:v},{merge:true}).catch(e=>console.warn('onglets',e))}});
 /* À l'ouverture (sans lien vers un onglet précis) : Calendrier pour un membre déjà choisi, Membres pour s'inscrire. */
 if(!location.hash){const vis=[...document.querySelectorAll('nav.tabs button[data-tab]')].filter(b=>!b.hidden);
   const cal=vis.find(b=>b.dataset.tab==='calendrier');if(me&&cal&&ui.tab!=='calendrier')showTab('calendrier');else ongletVisible(vis)}

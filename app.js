@@ -503,6 +503,7 @@ $('#fMember').addEventListener('submit',async e=>{
   if(prev&&prev.notifs&&typeof prev.notifs==='object')data.notifs=prev.notifs;
   if(prev&&prev.off)data.off=true;
   if(prev&&prev.google)data.google=prev.google;
+  if(prev&&prev.onglets&&typeof prev.onglets==='object')data.onglets=prev.onglets;
   data.pin=pin?await hashPin(id,pin):($('#mPinOff').checked?null:(prev?.pin||null));
   setDoc('members/'+id,data);S.members.set(id,data);
   if(!prev&&!me){me=id;lsSet('adb-me',id)}
