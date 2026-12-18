@@ -183,6 +183,7 @@ window.splashDone=()=>setTimeout(fin,Math.max(0,1000-(Date.now()-t0)));setTimeou
         <div><h2>Fonctionnement de la salle</h2><p class="hint" style="margin:0">Le matériel de la salle, payé ensemble, saison par saison (de septembre à août).</p></div>
         <div class="sl-season"><label for="slSaison">Saison<select id="slSaison"></select></label><button class="btn ghost small" data-w type="button" id="slNext">+ Saison suivante</button></div>
       </div>
+      <div class="row wkshare sl-partage"><button class="btn small" type="button" id="slPartage">📲 Partager le bilan des propositions</button></div>
       <div class="sl-kpis" id="slKpis"></div>
 
       <section class="panel sl-sec s1" aria-labelledby="slH1">
@@ -491,7 +492,7 @@ const FIREBASE_CONFIG = {
 /* App Check (SEC-01) : clé de site reCAPTCHA v3 (publique). Vide = App Check inactif. Voir NOTIFICATIONS.md, « App Check ». */
 const APPCHECK_SITE_KEY = "";
 </script>
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 <script src="onglets.js?v=20"></script>
 <script src="ergonomie.js?v=18"></script>
 <script src="minuteur/exercices.js?v=2"></script>

@@ -941,6 +941,27 @@ $('#tab-salle').addEventListener('click',async e=>{
     try{await db.doc('courses/'+id).set({soutiens:on?FV.arrayRemove(me):FV.arrayUnion(me)},{merge:true})}catch(err){handleErr(err)}
   }
 });
+/* Bilan des propositions d'achat, prêt à envoyer sur WhatsApp, avec un lien qui ouvre directement l'onglet « La salle » */
+function slShareText(){
+  const B=slItems('besoin'),sum=l=>Math.round(l.reduce((t,x)=>t+(Number(x.montant)||0),0)*100)/100;
+  const idees=B.filter(x=>slEtat(x)!=='done').sort((a,b)=>(slLikes(b).length-slLikes(a).length)||(a.at||'').localeCompare(b.at||''));
+  const faites=B.filter(x=>slEtat(x)==='done');
+  const np=slParticipants().length,total=sum(B),sansPart=SL_SANS_PART.includes(SL.saison);
+  const l=[`🏋️ *La salle — propositions d'achat (saison ${SL.saison})*`];
+  if(idees.length){l.push('','Les plus aimées d’abord :');idees.forEach((x,i)=>{const n=slLikes(x).length;l.push(`${i+1}. ${x.titre}${slQte(x)} — ${x.montant==null?'prix à définir':euros(x.montant)} · ♥ ${n}`)})}
+  else l.push('','Aucune proposition en attente pour l’instant.');
+  if(faites.length)l.push('',`✅ Déjà acheté : ${faites.map(x=>x.titre+slQte(x)).join(', ')}`);
+  const sp=B.filter(x=>x.montant==null).length;
+  l.push('',`💶 Total des projets : *${euros(total)}*${sp?` (+ ${sp} sans prix)`:''}`);
+  if(!sansPart&&np)l.push(`Soit *${euros(Math.round(total/np*100)/100)} par personne* (${np} participant${np>1?'s':''})`);
+  l.push('',`👉 Donne ton ♥ ou propose une idée : ${location.origin+location.pathname}#salle`);
+  return l.join('\n');
+}
+$('#slPartage').addEventListener('click',async()=>{
+  const text=slShareText();
+  if(navigator.share){try{await navigator.share({text});return}catch(e){if(e&&e.name==='AbortError')return}}
+  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
+});
 function slKpi(cls,label,val,sub){return `<div class="sl-kpi ${cls}"><span>${label}</span><b>${val}</b><small>${sub}</small></div>`}
 function renderSalle(){
   const all=slSaisons();if(!SL.saison||!all.includes(SL.saison))SL.saison=all.includes(saisonDe(new Date()))?saisonDe(new Date()):all[0];
