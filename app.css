@@ -701,3 +701,5 @@ body.mn-lock{overflow:hidden}
 .ic.so,.cal .dots i.so{background:#F08A24}
 .course.so,.wkev.so,.wkrow.so{border-left-color:#F08A24}
 .pill.so{background:#FDEBD8;color:#9A4A06}
+.pill.sl-ok{background:var(--ok-soft);color:var(--ok)}.pill.sl-cote{background:var(--sunk);color:var(--muted)}
+.sl-item.st-cote{opacity:.7;border-left-color:var(--line)}

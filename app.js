@@ -863,6 +863,23 @@ function renderNotes(){
 let SALLE=new Map();
 /* Saisons sans partage des frais (2025-2026 : saison de démarrage, achats faits avant l'onglet) */
 const SL_SANS_PART=['2025-2026'];
+/* Plafond de la participation : 20 € par personne et par saison. Les idées sont retenues de la plus aimée à la moins aimée
+   (à égalité de ♥ : la plus ancienne d'abord) tant que la part de chacun reste ≤ 20 € (achats déjà faits compris) ;
+   une idée qui ferait dépasser ce plafond est « mise de côté ». Une idée moins aimée mais assez petite pour tenir reste acceptable. */
+const SL_PLAFOND=20;
+function slSelection(B,np){
+  const r=new Map(),cents=v=>Math.round(v*100);
+  const done=B.filter(x=>slEtat(x)==='done'),idees=B.filter(x=>slEtat(x)!=='done')
+    .sort((a,b)=>(slLikes(b).length-slLikes(a).length)||(a.at||'').localeCompare(b.at||''));
+  let retenu=done.reduce((t,x)=>t+(Number(x.montant)||0),0),cote=0;const budget=SL_PLAFOND*np;
+  for(const x of idees){
+    if(x.montant==null){r.set(x.id,'prix');continue}
+    if(np&&cents(retenu+Number(x.montant))<=cents(budget)){r.set(x.id,'ok');retenu+=Number(x.montant)}
+    else{r.set(x.id,'cote');cote+=Number(x.montant)}
+  }
+  retenu=Math.round(retenu*100)/100;cote=Math.round(cote*100)/100;
+  return {etat:r,retenu,cote,budget,part:np?Math.round(retenu/np*100)/100:0};
+}
 const SL={saison:'',f1:'all',edit:null,armed:null};
 const saisonDe=d=>{const y=d.getFullYear();return d.getMonth()>=8?y+'-'+(y+1):(y-1)+'-'+y};
 const saisonSuivante=s=>{const y=+s.slice(0,4)+1;return y+'-'+(y+1)};
@@ -946,14 +963,16 @@ function slShareText(){
   const B=slItems('besoin'),sum=l=>Math.round(l.reduce((t,x)=>t+(Number(x.montant)||0),0)*100)/100;
   const idees=B.filter(x=>slEtat(x)!=='done').sort((a,b)=>(slLikes(b).length-slLikes(a).length)||(a.at||'').localeCompare(b.at||''));
   const faites=B.filter(x=>slEtat(x)==='done');
-  const np=slParticipants().length,total=sum(B),sansPart=SL_SANS_PART.includes(SL.saison);
+  const np=slParticipants().length,total=sum(B),sansPart=SL_SANS_PART.includes(SL.saison),sel=sansPart?null:slSelection(B,np);
   const l=[`🏋️ *La salle — propositions d'achat (saison ${SL.saison})*`];
-  if(idees.length){l.push('','Les plus aimées d’abord :');idees.forEach((x,i)=>{const n=slLikes(x).length;l.push(`${i+1}. ${x.titre}${slQte(x)} — ${x.montant==null?'prix à définir':euros(x.montant)} · ♥ ${n}`)})}
+  if(idees.length){l.push('','Les plus aimées d’abord :');idees.forEach((x,i)=>{const n=slLikes(x).length,e=sel&&sel.etat.get(x.id);l.push(`${i+1}. ${e==='ok'?'✅':e==='cote'?'⏸️':'❔'} ${x.titre}${slQte(x)} — ${x.montant==null?'prix à définir':euros(x.montant)} · ♥ ${n}${e==='cote'?' — *mise de côté*':''}`)})}
   else l.push('','Aucune proposition en attente pour l’instant.');
   if(faites.length)l.push('',`✅ Déjà acheté : ${faites.map(x=>x.titre+slQte(x)).join(', ')}`);
   const sp=B.filter(x=>x.montant==null).length;
-  l.push('',`💶 Total des projets : *${euros(total)}*${sp?` (+ ${sp} sans prix)`:''}`);
-  if(!sansPart&&np)l.push(`Soit *${euros(Math.round(total/np*100)/100)} par personne* (${np} participant${np>1?'s':''})`);
+  if(sel&&np){l.push('',`💶 Retenu : *${euros(sel.retenu)}*, soit *${euros(sel.part)} par personne* (${np} participant${np>1?'s':''}, plafond ${euros(SL_PLAFOND)})`);
+    l.push(sel.cote?`⏸️ Mis de côté : ${euros(sel.cote)} (les moins aimées qui feraient dépasser ${euros(SL_PLAFOND)} par personne)`:'✅ Pour l’instant, toutes les propositions sont acceptables.');
+    if(sp)l.push(`❔ ${sp} sans prix : à chiffrer`)}
+  else l.push('',`💶 Total des projets : *${euros(total)}*${sp?` (+ ${sp} sans prix)`:''}`);
   l.push('',`👉 Donne ton ♥ ou propose une idée : ${location.origin+location.pathname}#salle`);
   return l.join('\n');
 }
@@ -970,27 +989,31 @@ function renderSalle(){
   const sum=l=>Math.round(l.reduce((t,x)=>t+(Number(x.montant)||0),0)*100)/100,sansPrix=l=>l.filter(x=>x.montant==null).length;
   const B=slItems('besoin'),A=slItems('achat'),S0=slSaisonDoc(SL.saison);
   const parts=slParticipants(),np=parts.length,pset=new Set(parts);
-  const val=B;
-  const total=sum(val),part=np?Math.round(total/np*100)/100:0;
+  const val=B,sansPart=SL_SANS_PART.includes(SL.saison),sel=sansPart?null:slSelection(B,np);
+  const total=sel?sel.retenu:sum(val),part=sel?sel.part:(np?Math.round(total/np*100)/100:0);
   const payes=new Set((S0.payes||[]).filter(i=>pset.has(i))),collecte=Math.round(payes.size*part*100)/100,dep=sum(A);
   const off=!connected?'<div class="empty">Données indisponibles pour le moment.</div>':null;
-  const sansPart=SL_SANS_PART.includes(SL.saison);$('#slH2').closest('section').hidden=sansPart;
-  $('#slKpis').innerHTML=slKpi('k1','Total des projets',euros(total),`${val.length} projet${val.length>1?'s':''}${sansPrix(val)?` · ${sansPrix(val)} sans prix`:''}`)
+  $('#slH2').closest('section').hidden=sansPart;
+  const nCote=sel?[...sel.etat.values()].filter(v=>v==='cote').length:0;
+  $('#slKpis').innerHTML=slKpi('k1',sel?'Projets retenus':'Total des projets',euros(total),sel?`plafond ${euros(SL_PLAFOND)} / personne${nCote?` · ${nCote} mis de côté (${euros(sel.cote)})`:' · tout est acceptable'}`:`${val.length} projet${val.length>1?'s':''}${sansPrix(val)?` · ${sansPrix(val)} sans prix`:''}`)
     +(sansPart?slKpi('k2','Saison de démarrage','—','Pas de partage des frais cette saison'):slKpi('k2','Part par personne',euros(part),`${np} participant${np>1?'s':''} · ${payes.size} ${payes.size>1?'ont':'a'} payé`))
     +slKpi('k3','Dépensé',euros(dep),`${A.length} achat${A.length>1?'s':''}${sansPrix(A)?` · ${sansPrix(A)} prix à venir`:''}`);
   // 1. idées et projets : les plus aimées d'abord, les déjà achetées à la fin
   const lb=B.slice().sort((a,b)=>((slEtat(a)==='done')-(slEtat(b)==='done'))||(slLikes(b).length-slLikes(a).length)||(a.at||'').localeCompare(b.at||''));
   const maxL=Math.max(0,...lb.filter(b=>slEtat(b)!=='done').map(b=>slLikes(b).length));
-  $('#slSum1').innerHTML=`<span>Total : <b>${euros(total)}</b>${sansPrix(val)?` <span class="hint">(+ ${sansPrix(val)} sans prix)</span>`:''}</span><span>${B.length} idée${B.length>1?'s':''}</span>`;
+  $('#slSum1').innerHTML=sel?`<span>Retenu : <b>${euros(sel.retenu)}</b> (${euros(sel.part)} / personne, plafond ${euros(SL_PLAFOND)})</span>${sel.cote?`<span>Mis de côté : <b>${euros(sel.cote)}</b></span>`:''}<span>${B.length} idée${B.length>1?'s':''}</span>`
+    :`<span>Total : <b>${euros(sum(val))}</b>${sansPrix(val)?` <span class="hint">(+ ${sansPrix(val)} sans prix)</span>`:''}</span><span>${B.length} idée${B.length>1?'s':''}</span>`;
   const achatsDe=new Set(A.map(a=>a.besoinId).filter(Boolean));
   $('#slList1').innerHTML=off||(lb.length?lb.map((b,i)=>{
     const st=slEtat(b),vs=slLikes(b),mine=me&&vs.includes(me),d=b.at?new Date(b.at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'';
     const top=st!=='done'&&maxL>0&&vs.length===maxL;
-    const pill=st==='done'?'<span class="pill done">Réalisée</span>':top?'<span class="pill live">♥ La plus aimée</span>':'';
+    const ev=sel&&st!=='done'?sel.etat.get(b.id):null;
+    const pill=(st==='done'?'<span class="pill done">Réalisée</span>':top?'<span class="pill live">♥ La plus aimée</span>':'')
+      +(ev==='ok'?'<span class="pill sl-ok">✓ Acceptable</span>':ev==='cote'?'<span class="pill sl-cote">Mise de côté</span>':ev==='prix'?'<span class="pill idee">Prix à définir</span>':'');
     const faces=vs.map(i=>{const m=member(i);return `<span class="sl-face${i===me?' me':''}" title="${esc(m.first+' '+m.last)}">${esc(initiales(m))}</span>`}).join('');
-    return `<div class="sl-item st-${st}${top?' st-top':''}"><div class="sl-it-top">${pill}<span class="sl-amt">${b.montant==null?'<span class="hint">prix ?</span>':euros(b.montant)}</span></div>
+    return `<div class="sl-item st-${st}${top?' st-top':''}${ev==='cote'?' st-cote':''}"><div class="sl-it-top">${pill}<span class="sl-amt">${b.montant==null?'<span class="hint">prix ?</span>':euros(b.montant)}</span></div>
       <div class="tk-title">${esc(b.titre)}${slQte(b)}</div>${b.desc?`<p class="tk-body">${esc(b.desc)}</p>`:''}
-      ${b.montant!=null&&np&&!sansPart?`<p class="hint">soit ${euros(Math.round(b.montant/np*100)/100)} par personne</p>`:''}
+      ${b.montant!=null&&np&&!sansPart?`<p class="hint">soit ${euros(Math.round(b.montant/np*100)/100)} par personne${ev==='cote'?` — ferait dépasser ${euros(SL_PLAFOND)} par personne`:''}</p>`:''}
       ${vs.length?`<div class="sl-faces" aria-hidden="true">${faces}</div><p class="hint">♥ Aimée par ${esc(vs.map(i=>member(i).first).join(', '))}</p>`:st==='done'?'':'<p class="hint">Pas encore de ♥.</p>'}
       <p class="hint">${b.auteur?'Proposée par '+esc(b.auteur):st==='done'?'Achat de la saison':'Proposée anonymement'}${d&&st!=='done'?' · '+esc(d):''}</p>
       <div class="row"><button class="sl-like${mine?' on':''}" type="button" data-w data-sl="vote" data-id="${esc(b.id)}" aria-pressed="${mine?'true':'false'}" aria-label="${mine?'Je n’aime plus':'J’aime'} (${vs.length})"><span aria-hidden="true">${mine?'♥':'♡'}</span> ${vs.length}</button>${st!=='done'?`<button class="btn ghost small" data-w data-sl="buy" data-id="${esc(b.id)}">${achatsDe.has(b.id)?'✓ Acheté · autre achat':'Inscrire l’achat'}</button>`:''}<button class="btn ghost small" data-w data-sl="edit" data-id="${esc(b.id)}">Modifier</button><button class="btn ${SL.armed===b.id?'danger':'ghost'} small" data-w data-sl="del" data-id="${esc(b.id)}">${SL.armed===b.id?'Confirmer ?':'Supprimer'}</button></div></div>`}).join('')
