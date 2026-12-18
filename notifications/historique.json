@@ -187,5 +187,14 @@
   "origine": "auto",
   "envoyes": 0,
   "echecs": 0
+ },
+ {
+  "date": "2026-12-18T18:48+01:00",
+  "categorie": "changements",
+  "titre": "Calendrier : 3 cours modifiés ou annulés",
+  "message": "Boxe anglaise du jeudi 24 décembre à 19h00 : annulé. Cours mixte du mercredi 30 décembre à 19h15 : annulé. Boxe anglaise du jeudi 31 décembre à 19h00 : annulé.",
+  "origine": "auto",
+  "envoyes": 1,
+  "echecs": 0
  }
 ]
