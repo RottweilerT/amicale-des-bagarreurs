@@ -11,14 +11,6 @@
 }
 },
 "cours": {
-"pHLzUDf2qO1kmj5KF7XU": {
-"date": "2026-12-23",
-"fin": "90",
-"heure": "19:15",
-"lieu": "St Roch",
-"nom": "Cours mixte",
-"serie": "R2zEvjfmbfiNZGO6dWGM"
-},
 "xncXwGcXNguZf15Vz65v": {
 "date": "2026-12-28",
 "fin": "90",
@@ -29,9 +21,7 @@
 }
 },
 "echecs_code": [],
-"jour_j": [
-"pHLzUDf2qO1kmj5KF7XU"
-],
+"jour_j": [],
 "rappel_semaine": "2026-51",
 "v": 2
 }
